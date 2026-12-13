@@ -1,0 +1,33 @@
+name: import assets
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: target
+      - name: clone the old assets repository
+        run: git clone --depth 1 https://github.com/gumballpanties-sudo/botox-assets.git old
+      - name: copy the files in
+        run: |
+          rm -rf old/.git
+          cp -a old/. target/
+      - name: commit and push
+        working-directory: target
+        run: |
+          git config user.name 'gloom.surf'
+          git config user.email 'gloom@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then echo 'nothing to import'; exit 0; fi
+          git commit -m 'import assets from the old repository'
+          git push
