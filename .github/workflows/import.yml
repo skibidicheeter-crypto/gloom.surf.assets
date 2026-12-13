@@ -2,7 +2,8 @@ name: import assets
 
 on:
   push:
-    branches: [main]
+    paths:
+      - '.github/workflows/import.yml'
   workflow_dispatch:
 
 permissions:
